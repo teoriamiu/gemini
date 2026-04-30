@@ -1,10 +1,10 @@
 {
-  "projectId": "agustin-diaz",
-  "appId": "1:422941690342:web:2bc109f9a2a403468f6e27",
-  "apiKey": "AIzaSyCgqFkazdeE-Kw0I6JyvM_ONCOFPNIOpWk",
-  "authDomain": "agustin-diaz.firebaseapp.com",
-  "firestoreDatabaseId": "ai-studio-f6f4c794-b8bb-4cd4-8de7-faf0cd660999",
-  "storageBucket": "agustin-diaz.firebasestorage.app",
-  "messagingSenderId": "422941690342",
-  "measurementId": ""
+  "projectId": "YOUR_PROJECT_ID",
+  "appId": "YOUR_APP_ID",
+  "apiKey": "YOUR_API_KEY",
+  "authDomain": "YOUR_PROJECT_ID.firebaseapp.com",
+  "firestoreDatabaseId": "(default)",
+  "storageBucket": "YOUR_PROJECT_ID.firebasestorage.app",
+  "messagingSenderId": "YOUR_MESSAGING_SENDER_ID",
+  "measurementId": "YOUR_MEASUREMENT_ID"
 }

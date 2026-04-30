@@ -25,8 +25,8 @@ import {
   doc,
   writeBatch
 } from 'firebase/firestore';
-import { useAuth, signInWithGoogle, logout, db } from './lib/firebase.ts';
-import { GoogleGenAI } from "@google/genai";
+import { httpsCallable } from 'firebase/functions';
+import { useAuth, signInWithGoogle, logout, db, functions } from './lib/firebase.ts';
 
 interface Message {
   role: 'user' | 'model';
@@ -50,8 +50,6 @@ export default function App() {
     { id: 'gemini-3.1-flash-lite-preview', name: 'Flash Lite', desc: 'Máxima velocidad' },
   ];
   
-  const aiRef = useRef<any>(null);
-
   // Load history
   useEffect(() => {
     if (user) {
@@ -82,12 +80,6 @@ export default function App() {
   }, [user]);
 
   useEffect(() => {
-    if (process.env.GEMINI_API_KEY) {
-      aiRef.current = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
-    }
-  }, []);
-
-  useEffect(() => {
     if (scrollRef.current) {
       scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
     }
@@ -95,7 +87,7 @@ export default function App() {
 
   const handleSendMessage = async (e?: React.FormEvent) => {
     e?.preventDefault();
-    if (!input.trim() || !aiRef.current || isTyping) return;
+    if (!input.trim() || isTyping) return;
 
     const userMessage: Message = {
       role: 'user',
@@ -121,12 +113,14 @@ export default function App() {
         parts: [{ text: m.text }]
       }));
 
-      const result = await aiRef.current.models.generateContent({
+      const generateContent = httpsCallable(functions, 'generateContent');
+      const result = await generateContent({
         model: selectedModel,
         contents: [...history, { role: 'user', parts: [{ text: currentInput }] }],
       });
 
-      const modelText = result.text || "Lo siento, no pude procesar eso.";
+      const data = result.data as { text: string };
+      const modelText = data.text || "Lo siento, no pude procesar eso.";
       
       const modelMessage: Message = {
         role: 'model',
@@ -145,12 +139,8 @@ export default function App() {
       console.error("Gemini Error:", error);
       let errorMessage = "Hubo un error al procesar tu mensaje. Por favor, intenta de nuevo.";
       
-      if (error?.status === "RESOURCE_EXHAUSTED" || error?.code === 429) {
+      if (error?.code === "resource-exhausted" || error?.code === "functions/resource-exhausted") {
         errorMessage = "El modelo está experimentando alta demanda. Por favor, espera un momento e intenta de nuevo.";
-      } else if (error?.status === "NOT_FOUND" || error?.code === 404) {
-        errorMessage = "El modelo seleccionado no está disponible en este momento. Por favor, intenta con otro.";
-      } else if (error?.message?.includes("not found")) {
-        errorMessage = "Error de configuración: Modelo no encontrado.";
       }
 
       setMessages(prev => [...prev, {
